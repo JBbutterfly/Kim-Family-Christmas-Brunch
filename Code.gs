@@ -31,16 +31,6 @@ const SEED = [
   ['Ice', 'Table & extras', '']
 ];
 
-// Run once to start over with the starter menu (clears all claims).
-function setup() {
-  const sh = sheetOrCreate_();
-  sh.clear();
-  const now = new Date();
-  const rows = [HEAD].concat(SEED.map((r, i) => ['s' + (i + 1), r[0], r[1], r[2], '', false, '', now]));
-  sh.getRange(1, 1, rows.length, HEAD.length).setValues(rows);
-  tidy();
-}
-
 // Run any time to re-apply dropdowns and formatting. Keeps all data.
 function tidy() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -152,4 +142,14 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+// DANGER: wipes the Menu tab back to the starter menu and clears every claim.
+function startOverClearsAllClaims() {
+  const sh = sheetOrCreate_();
+  sh.clear();
+  const now = new Date();
+  const rows = [HEAD].concat(SEED.map((r, i) => ['s' + (i + 1), r[0], r[1], r[2], '', false, '', now]));
+  sh.getRange(1, 1, rows.length, HEAD.length).setValues(rows);
+  tidy();
 }
