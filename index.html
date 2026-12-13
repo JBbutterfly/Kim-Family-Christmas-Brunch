@@ -200,7 +200,8 @@ async function api(p){
 function renderFams(){
   $("fams").innerHTML = FAMILIES.map(f => `<button type="button" class="fam" data-fam="${esc(f.name)}" aria-pressed="${f.name===me}"><span class="dot" style="background:${f.color}"></span>${esc(f.name)}</button>`).join("");
 }
-function sorted(){ return [...items].sort((a,b)=>CATS.indexOf(a.category)-CATS.indexOf(b.category)); }
+function allCats(){ const extra=[...new Set(items.map(i=>i.category).filter(c=>c && !CATS.includes(c)))]; return CATS.concat(extra); }
+function sorted(){ const cs=allCats(); return [...items].sort((a,b)=>cs.indexOf(a.category)-cs.indexOf(b.category)); }
 function render(){
   const claimed = items.filter(i=>i.family).length;
   $("count").textContent = claimed + " / " + items.length;
@@ -208,7 +209,7 @@ function render(){
     const f = famOf(i.family);
     return `<div class="plate ${f?"on":""} ${i.id===lastClaimed?"pop":""}" style="${f?"--c:"+f.color:""}" title="${esc(i.name)}${f?" — "+esc(f.name):" — open"}" aria-label="${esc(i.name)}${f?", "+esc(f.name):", open"}">${f?esc(initials(f.name)):""}</div>`;
   }).join("");
-  $("menu").innerHTML = CATS.map(c => {
+  $("menu").innerHTML = allCats().map(c => {
     const rows = items.filter(i=>i.category===c);
     if(!rows.length) return "";
     return `<section class="cat"><h3>${esc(c)}</h3>${rows.map(rowHtml).join("")}</section>`;
