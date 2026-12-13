@@ -12,7 +12,7 @@ const SEED = [
   ['Quiche', 'Savory'], ['Breakfast casserole', 'Savory'], ['Biscuits & gravy', 'Savory'],
   ['Ham', 'Savory'], ['Sausage', 'Savory'], ['Bacon', 'Savory'],
   ['Cinnamon rolls', 'Sweets'], ['Coffee cake', 'Sweets'], ['Muffins', 'Sweets'],
-  ['Christmas cookies', 'Sweets'], ['Fruit salad', 'Sweets'], ['Chocolate chip cookies', 'Sweets'],
+  ['Christmas cookies', 'Sweets'], ['Fruit salad', 'Sweets'], ['Chocolate chip cookies', 'Sweets'], ['Gingerbread cookies', 'Sweets'],
   ['Coffee', 'Drinks'], ['Orange juice', 'Drinks'], ['Mimosa', 'Drinks'], ['Hot chocolate', 'Drinks']
 ];
 
