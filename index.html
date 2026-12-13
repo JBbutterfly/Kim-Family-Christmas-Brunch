@@ -50,7 +50,8 @@ h1{font:400 clamp(36px,5vw,54px)/1.05 "DM Serif Display",Georgia,serif;letter-sp
 button.claim,button.small,.add button{font:600 14px Figtree,sans-serif;border-radius:999px;cursor:pointer;min-height:40px;padding:6px 14px}
 button.claim{background:var(--cran);color:#fff;border:0;white-space:nowrap}
 button.claim:hover{background:#7f1522}
-button.small{background:transparent;border:1px solid var(--line);color:var(--soft);min-height:34px;padding:4px 10px}
+button.small{background:var(--bg);border:1.5px solid var(--soft);color:var(--ink);min-height:34px;padding:4px 12px}
+button.small:hover{border-color:var(--ink)}
 button:disabled{opacity:.5;cursor:wait}
 .chip{display:inline-flex;align-items:center;gap:6px;color:#fff;background:var(--c);border-radius:999px;padding:5px 12px;font-size:14px;font-weight:600;white-space:nowrap}
 h2.sec{font:400 clamp(28px,3.4vw,38px)/1.1 "DM Serif Display",serif;margin:0 0 16px;letter-spacing:-.01em}
@@ -62,7 +63,13 @@ h2.sec{font:400 clamp(28px,3.4vw,38px)/1.1 "DM Serif Display",serif;margin:0 0 1
 .who{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px}
 .fcard{border-top:6px solid var(--c);background:var(--card);border-radius:10px;padding:12px 14px}
 .fcard h4{margin:0 0 6px;font-size:16px}
-.fcard ul{margin:0;padding-left:18px;font-size:15px}
+.fcard ul{margin:0;padding:0;list-style:none;font-size:15px}
+.fcard li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+.fcard li:first-child{border-top:0}
+.fcard .wb{display:flex;gap:6px;flex:none}
+.fcard button.small{min-height:32px;padding:3px 10px;font-size:13px}
+button.small.armed{background:var(--cran);border-color:var(--cran);color:#fff}
+.who-hint{font-size:14px;color:var(--soft);margin:-8px 0 14px}
 .fcard .none{color:var(--soft);font-size:14px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;max-width:calc(100vw - 32px);box-shadow:0 6px 20px rgba(0,0,0,.25)}
 .foot{font-size:13px;color:var(--soft)}
@@ -111,6 +118,7 @@ h2.sec{font:400 clamp(28px,3.4vw,38px)/1.1 "DM Serif Display",serif;margin:0 0 1
     </form>
     <div>
       <h2 class="sec">Who's bringing what</h2>
+      <p class="who-hint">Changed your mind? Tap Undo to put a dish back on the menu, or Remove to delete a dish you added.</p>
       <div class="who" id="who"></div>
     </div>
   </div>
@@ -207,7 +215,7 @@ function render(){
   }).join("");
   $("who").innerHTML = FAMILIES.map(f => {
     const mine = items.filter(i=>i.family===f.name);
-    return `<div class="fcard" style="--c:${f.color}"><h4>${esc(f.name)}</h4>${mine.length?`<ul>${mine.map(i=>`<li>${esc(i.name)}</li>`).join("")}</ul>`:`<div class="none">Nothing yet</div>`}</div>`;
+    return `<div class="fcard" style="--c:${f.color}"><h4>${esc(f.name)}</h4>${mine.length?`<ul>${mine.map(i=>`<li><span>${esc(i.name)}</span><span class="wb"><button class="small" data-do="release" data-id="${esc(i.id)}">Undo</button>${i.custom?`<button class="small" data-do="remove" data-id="${esc(i.id)}">Remove</button>`:""}</span></li>`).join("")}</ul>`:`<div class="none">Nothing yet</div>`}</div>`;
   }).join("");
   setTimeout(()=>{ lastClaimed=""; document.querySelectorAll(".plate.pop").forEach(p=>p.classList.remove("pop")); }, 600);
 }
@@ -257,6 +265,18 @@ $("menu").addEventListener("click", e => {
   if (d === "claim"){ lastClaimed = it.id; act({action:"claim",id:it.id,family:me}, me+" is bringing "+it.name+"."); }
   else if (d === "release") act({action:"release",id:it.id,family:me}, it.name+" is open again.");
   else if (d === "remove") act({action:"remove",id:it.id,family:me}, it.name+" removed.");
+});
+$("who").addEventListener("click", e => {
+  const b = e.target.closest("button[data-do]"); if(!b || busy) return;
+  const it = items.find(i=>i.id===b.dataset.id); if(!it) return;
+  if (!b.classList.contains("armed")){
+    document.querySelectorAll("#who button.armed").forEach(x=>{x.classList.remove("armed");x.textContent=x.dataset.do==="remove"?"Remove":"Undo";});
+    b.classList.add("armed"); b.textContent = "Tap to confirm";
+    setTimeout(()=>{ if(b.isConnected && b.classList.contains("armed")){ b.classList.remove("armed"); b.textContent = b.dataset.do==="remove"?"Remove":"Undo"; } }, 4000);
+    return;
+  }
+  if (b.dataset.do === "remove") act({action:"remove",id:it.id,family:it.addedBy}, it.name+" removed.");
+  else act({action:"release",id:it.id,family:it.family}, it.name+" is open again.");
 });
 $("addCat").innerHTML = CATS.map(c=>`<option>${esc(c)}</option>`).join("");
 $("addForm").addEventListener("submit", e => {
