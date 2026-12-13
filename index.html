@@ -44,6 +44,9 @@ h1{font:400 clamp(36px,5vw,54px)/1.05 "DM Serif Display",Georgia,serif;letter-sp
 .cat h3{font:400 24px/1.1 "DM Serif Display",serif;margin:0 0 6px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
 .row:first-of-type{border-top:0}
+.row{flex-wrap:wrap}
+.row>div:first-child{flex:1 1 9em}
+.act{margin-left:auto}
 .nm{font-weight:600}
 .nt{font-size:14px;color:var(--soft)}
 .act{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
@@ -71,6 +74,17 @@ h2.sec{font:400 clamp(28px,3.4vw,38px)/1.1 "DM Serif Display",serif;margin:0 0 1
 button.small.armed{background:var(--cran);border-color:var(--cran);color:#fff}
 .who-hint{font-size:14px;color:var(--soft);margin:-8px 0 14px}
 .fcard .none{color:var(--soft);font-size:14px}
+.legend{font-size:14px;color:var(--soft);margin:-8px 0 16px}
+.legend b{color:var(--ink)}
+.diets{display:inline-flex;gap:4px}
+.dt{position:relative;display:inline-flex}
+.dt input{position:absolute;opacity:0;width:1px;height:1px}
+.dt span{font:700 12px Figtree,sans-serif;min-width:38px;min-height:34px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;border:1.5px solid var(--line);color:var(--soft);cursor:pointer;user-select:none}
+.dt input:checked+span{background:var(--pine);border-color:var(--pine);color:#fff}
+.dt input:focus-visible+span{outline:2px solid var(--gold);outline-offset:2px}
+.badge{display:inline-block;font:700 11px Figtree,sans-serif;padding:2px 6px;border-radius:6px;background:color-mix(in srgb,var(--pine) 18%,var(--card));color:var(--ink);margin-left:4px;vertical-align:1px}
+.tally .mix{margin-top:6px;font-size:14px;color:#cfe0d6}
+.add .dietrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:14px;font-weight:600}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;max-width:calc(100vw - 32px);box-shadow:0 6px 20px rgba(0,0,0,.25)}
 .foot{font-size:13px;color:var(--soft)}
 @media(max-width:820px){.top .wrap,.split{grid-template-columns:minmax(0,1fr)}.table .wrap{grid-template-columns:minmax(0,1fr)}}
@@ -93,7 +107,7 @@ button.small.armed{background:var(--cran);border-color:var(--cran);color:#fff}
 
 <section class="band table" aria-label="The brunch table">
   <div class="wrap">
-    <div class="tally"><b id="count">0 / 0</b><span>dishes on the table</span></div>
+    <div class="tally"><b id="count">0 / 0</b><span>dishes on the table</span><span class="mix" id="mix"></span></div>
     <div class="plates" id="plates"></div>
   </div>
 </section>
@@ -103,6 +117,7 @@ button.small.armed{background:var(--cran);border-color:var(--cran);color:#fff}
 <main class="band">
   <div class="wrap">
     <h2 class="sec">The menu</h2>
+    <p class="legend">Tick what fits your version, then tap Bring it: <b>GF</b> gluten-free · <b>EF</b> egg-free · <b>DF</b> dairy-free. Leave them blank for a regular version.</p>
     <div class="grid" id="menu"></div>
   </div>
 </main>
@@ -113,7 +128,8 @@ button.small.armed{background:var(--cran);border-color:var(--cran);color:#fff}
       <h2 class="sec" style="margin:0">Bringing something else?</h2>
       <label for="addName">Dish<input id="addName" maxlength="60" required placeholder="Grandma's sticky buns"></label>
       <label for="addCat">Goes with<select id="addCat"></select></label>
-      <label for="addNote">Note (optional)<input id="addNote" maxlength="80" placeholder="Gluten free, serves 12"></label>
+      <div class="dietrow">This version is: <span class="diets"><label class="dt"><input type="checkbox" id="addGF" value="GF"><span>GF</span></label><label class="dt"><input type="checkbox" id="addEF" value="EF"><span>EF</span></label><label class="dt"><input type="checkbox" id="addDF" value="DF"><span>DF</span></label></span></div>
+      <label for="addNote">Note (optional)<input id="addNote" maxlength="80" placeholder="Serves 12"></label>
       <button type="submit" id="addBtn">Add and claim it</button>
     </form>
     <div>
@@ -139,31 +155,15 @@ const FAMILIES = [
   {name:"Brandon & Allison", color:"#7a3e6e"},
   {name:"Bennett & Annie", color:"#c2562b"}
 ];
-const CATS = ["Eggs & mains","Meats","Sweet & baked","Fruit & sides","Drinks","Table & extras"];
+const CATS = ["Savory","Sweets","Drinks"];
+const DIETS = ["GF","EF","DF"];
 const SEED = [
-  ["Quiche","Eggs & mains","Spinach & bacon or veggie"],
-  ["Breakfast casserole","Eggs & mains","Sausage, egg & cheese"],
-  ["Overnight French toast bake","Eggs & mains",""],
-  ["Biscuits & sausage gravy","Eggs & mains",""],
-  ["Bacon","Meats",""],
-  ["Sausage links","Meats",""],
-  ["Glazed ham","Meats","Brown sugar or honey"],
-  ["Cinnamon rolls","Sweet & baked",""],
-  ["Coffee cake","Sweet & baked",""],
-  ["Muffins","Sweet & baked","Cranberry orange or blueberry"],
-  ["Monkey bread","Sweet & baked",""],
-  ["Christmas cookies","Sweet & baked",""],
-  ["Fruit salad","Fruit & sides",""],
-  ["Hash brown casserole","Fruit & sides",""],
-  ["Roasted breakfast potatoes","Fruit & sides",""],
-  ["Yogurt parfait bar","Fruit & sides","Yogurt, granola, berries"],
-  ["Coffee","Drinks","Plus creamer"],
-  ["Orange juice","Drinks",""],
-  ["Hot cocoa bar","Drinks","Marshmallows & peppermint"],
-  ["Mimosa fixings","Drinks","Bubbly + juice"],
-  ["Plates, cups & napkins","Table & extras",""],
-  ["Ice","Table & extras",""]
+  ["Quiche","Savory"],["Breakfast casserole","Savory"],["Biscuits & gravy","Savory"],["Ham","Savory"],["Sausage","Savory"],["Bacon","Savory"],
+  ["Cinnamon rolls","Sweets"],["Coffee cake","Sweets"],["Muffins","Sweets"],["Christmas cookies","Sweets"],["Fruit salad","Sweets"],["Chocolate chip cookies","Sweets"],
+  ["Coffee","Drinks"],["Orange juice","Drinks"],["Mimosa","Drinks"],["Hot chocolate","Drinks"]
 ];
+const picks = {}; // dish id -> diet boxes ticked before tapping Bring it
+const badges = d => (d||[]).map(x=>`<span class="badge">${esc(x)}</span>`).join("");
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -175,21 +175,21 @@ let items = [], me = store.get("kimBrunchMe") || "", busy = false, lastClaimed =
 if (me && !famOf(me)) me = "";
 
 // ---- data layer: shared Google Sheet, or local preview ----
-function seedItems(){ return SEED.map((r,i)=>({id:"s"+(i+1),name:r[0],category:r[1],note:r[2],family:"",custom:false,addedBy:""})); }
+function seedItems(){ return SEED.map((r,i)=>({id:"s"+(i+1),name:r[0],category:r[1],note:"",family:"",custom:false,addedBy:"",diet:[]})); }
 function apply(list, p){
   const it = list.find(x => x.id === p.id);
-  if (p.action === "claim"){ if(!it) return "missing"; if(it.family && it.family !== p.family) return "taken"; it.family = p.family; }
-  else if (p.action === "release"){ if(it && it.family === p.family) it.family = ""; }
-  else if (p.action === "add"){ list.push({id:"c"+Date.now(),name:p.name,category:p.category,note:p.note,family:p.family,custom:true,addedBy:p.family}); }
+  if (p.action === "claim"){ if(!it) return "missing"; if(it.family && it.family !== p.family) return "taken"; it.family = p.family; it.diet = p.diet||[]; }
+  else if (p.action === "release"){ if(it && it.family === p.family){ it.family = ""; it.diet = []; } }
+  else if (p.action === "add"){ list.push({id:"c"+Date.now(),name:p.name,category:p.category,note:p.note,family:p.family,custom:true,addedBy:p.family,diet:p.diet||[]}); }
   else if (p.action === "remove"){ const i = list.findIndex(x => x.id === p.id && x.custom && x.addedBy === p.family); if(i>=0) list.splice(i,1); }
   return "";
 }
 let local = null;
-function localLoad(){ if(!local){ try{ local = JSON.parse(store.get("kimBrunchDemo")) }catch(e){} if(!Array.isArray(local)) local = seedItems(); } return local; }
+function localLoad(){ if(!local){ try{ local = JSON.parse(store.get("kimBrunchDemo2")) }catch(e){} if(!Array.isArray(local)) local = seedItems(); } return local; }
 async function api(p){
   if (!API_URL){
     const list = localLoad(); const error = p ? apply(list,p) : "";
-    store.set("kimBrunchDemo", JSON.stringify(list));
+    store.set("kimBrunchDemo2", JSON.stringify(list));
     return {ok:!error, error, items:JSON.parse(JSON.stringify(list))};
   }
   const r = p ? await fetch(API_URL,{method:"POST",body:JSON.stringify(p)}) : await fetch(API_URL+"?t="+Date.now());
@@ -205,6 +205,8 @@ function sorted(){ const cs=allCats(); return [...items].sort((a,b)=>cs.indexOf(
 function render(){
   const claimed = items.filter(i=>i.family).length;
   $("count").textContent = claimed + " / " + items.length;
+  const taken = items.filter(i=>i.family);
+  $("mix").textContent = taken.length ? DIETS.map(d=>taken.filter(i=>(i.diet||[]).includes(d)).length+" "+d).join(" · ") + " · " + taken.filter(i=>!(i.diet||[]).length).length + " regular" : "";
   $("plates").innerHTML = sorted().map(i => {
     const f = famOf(i.family);
     return `<div class="plate ${f?"on":""} ${i.id===lastClaimed?"pop":""}" style="${f?"--c:"+f.color:""}" title="${esc(i.name)}${f?" — "+esc(f.name):" — open"}" aria-label="${esc(i.name)}${f?", "+esc(f.name):", open"}">${f?esc(initials(f.name)):""}</div>`;
@@ -216,7 +218,7 @@ function render(){
   }).join("");
   $("who").innerHTML = FAMILIES.map(f => {
     const mine = items.filter(i=>i.family===f.name);
-    return `<div class="fcard" style="--c:${f.color}"><h4>${esc(f.name)}</h4>${mine.length?`<ul>${mine.map(i=>`<li><span>${esc(i.name)}</span><span class="wb"><button class="small" data-do="release" data-id="${esc(i.id)}">Undo</button>${i.custom?`<button class="small" data-do="remove" data-id="${esc(i.id)}">Remove</button>`:""}</span></li>`).join("")}</ul>`:`<div class="none">Nothing yet</div>`}</div>`;
+    return `<div class="fcard" style="--c:${f.color}"><h4>${esc(f.name)}</h4>${mine.length?`<ul>${mine.map(i=>`<li><span>${esc(i.name)}${badges(i.diet)}</span><span class="wb"><button class="small" data-do="release" data-id="${esc(i.id)}">Undo</button>${i.custom?`<button class="small" data-do="remove" data-id="${esc(i.id)}">Remove</button>`:""}</span></li>`).join("")}</ul>`:`<div class="none">Nothing yet</div>`}</div>`;
   }).join("");
   setTimeout(()=>{ lastClaimed=""; document.querySelectorAll(".plate.pop").forEach(p=>p.classList.remove("pop")); }, 600);
 }
@@ -225,9 +227,12 @@ function rowHtml(i){
   const note = [i.note, i.custom ? "added by "+i.addedBy : ""].filter(Boolean).join(" · ");
   let act;
   if (f) act = `<span class="chip" style="--c:${f.color}">${esc(f.name)}</span>` + (mine ? `<button class="small" data-do="release" data-id="${esc(i.id)}">Undo</button>` : "");
-  else act = `<button class="claim" data-do="claim" data-id="${esc(i.id)}">I'll bring it</button>`;
+  else {
+    const sel = picks[i.id] || [];
+    act = `<span class="diets">${DIETS.map(d=>`<label class="dt"><input type="checkbox" data-id="${esc(i.id)}" data-d="${d}" ${sel.includes(d)?"checked":""} aria-label="${esc(i.name)} ${d}"><span>${d}</span></label>`).join("")}</span><button class="claim" data-do="claim" data-id="${esc(i.id)}">Bring it</button>`;
+  }
   if (i.custom && i.addedBy === me) act += `<button class="small" data-do="remove" data-id="${esc(i.id)}">Remove</button>`;
-  return `<div class="row"><div><div class="nm">${esc(i.name)}</div>${note?`<div class="nt">${esc(note)}</div>`:""}</div><div class="act">${act}</div></div>`;
+  return `<div class="row"><div><div class="nm">${esc(i.name)}${f?badges(i.diet):""}</div>${note?`<div class="nt">${esc(note)}</div>`:""}</div><div class="act">${act}</div></div>`;
 }
 function toast(msg){ const t=$("toast"); t.textContent=msg; t.hidden=false; clearTimeout(toast.h); toast.h=setTimeout(()=>t.hidden=true,3200); }
 function needMe(){
@@ -263,9 +268,15 @@ $("menu").addEventListener("click", e => {
   const b = e.target.closest("button[data-do]"); if(!b || needMe()) return;
   const it = items.find(i=>i.id===b.dataset.id); if(!it) return;
   const d = b.dataset.do;
-  if (d === "claim"){ lastClaimed = it.id; act({action:"claim",id:it.id,family:me}, me+" is bringing "+it.name+"."); }
+  if (d === "claim"){ const diet = DIETS.filter(x=>(picks[it.id]||[]).includes(x)); lastClaimed = it.id; delete picks[it.id]; act({action:"claim",id:it.id,family:me,diet}, me+" is bringing "+it.name+(diet.length?" ("+diet.join(", ")+")":"")+"."); }
   else if (d === "release") act({action:"release",id:it.id,family:me}, it.name+" is open again.");
   else if (d === "remove") act({action:"remove",id:it.id,family:me}, it.name+" removed.");
+});
+$("menu").addEventListener("change", e => {
+  const c = e.target.closest("input[data-d]"); if(!c) return;
+  const s = new Set(picks[c.dataset.id] || []);
+  c.checked ? s.add(c.dataset.d) : s.delete(c.dataset.d);
+  picks[c.dataset.id] = [...s];
 });
 $("who").addEventListener("click", e => {
   const b = e.target.closest("button[data-do]"); if(!b || busy) return;
@@ -283,8 +294,9 @@ $("addCat").innerHTML = CATS.map(c=>`<option>${esc(c)}</option>`).join("");
 $("addForm").addEventListener("submit", e => {
   e.preventDefault(); if(needMe()) return;
   const name = $("addName").value.trim(); if(!name) return;
-  act({action:"add",name,category:$("addCat").value,note:$("addNote").value.trim(),family:me}, me+" added "+name+".");
-  $("addName").value=""; $("addNote").value="";
+  const diet = DIETS.filter(d=>$("add"+d).checked);
+  act({action:"add",name,category:$("addCat").value,note:$("addNote").value.trim(),family:me,diet}, me+" added "+name+".");
+  $("addName").value=""; $("addNote").value=""; DIETS.forEach(d=>$("add"+d).checked=false);
 });
 
 $("demo").hidden = !!API_URL;
